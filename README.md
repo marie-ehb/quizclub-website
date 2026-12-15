@@ -39,7 +39,7 @@ zet daarna de code van de club in .env, achter SITE_CODE= (de code staat in NOTE
 node --env-file=.env app.js
 ```
 
-ga dan naar http://localhost:8080
+ga dan naar http://localhost:3000
 
 ## regels van de quiz
 
