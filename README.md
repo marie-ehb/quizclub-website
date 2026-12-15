@@ -24,37 +24,78 @@ Stuur geen pull requests naar deze repository. Je werk blijft in je eigen fork.
 
 *Hieronder staat de README van de vorige beheerder. Ze is niet meer helemaal juist.*
 
-website voor de quizclub. toont de scores van de laatste quizavond en het archief van alle avonden.
+## Wat het project doet
 
-## starten
+Dit is een website voor de quizclub. Het toont de scores en resultaten van de laatste quizavond en het archief van alle avonden.
 
-```
+## Het project starten
+
+Typ in de terminal van deze map:
+
+```bash
 npm install
 cp .env.example .env
 ```
 
-zet daarna de code van de club in .env, achter SITE_CODE= (de code staat in NOTES.txt). start dan de server:
+Vul vervolgens de site code (de code staat in NOTES.txt) in het bestand .env, na 'SITE_CODE='. 
 
-```
+Start de server met het volgende commando:
+
+```bash
 node --env-file=.env app.js
 ```
 
-ga dan naar http://localhost:3000
+Open daarna `http://localhost:3000` in je browser om de website te bereiken.
 
-## regels van de quiz
+## De tests uitvoeren
 
-- 2 rondes, elke ronde 0 tot en met 20 punten
-- totaal = ronde 1 + ronde 2
-- geslaagd met een totaal van minstens 20
-- gemiddelde = alle totalen samen, gedeeld door het aantal spelers
-- een gemiste ronde telt als 0
-- medailles: goud vanaf 35, zilver vanaf 30, brons vanaf 25
-- winnaar = hoogste totaal. bij een gelijk totaal wint de hoogste score in ronde 2. is dat ook gelijk, dan de eerste in de lijst
+De tests uitvoeren:
 
-## publiceren
+```bash
+node test.js
+```
 
-ga naar /admin/publiceer, dan gaat de uitslag naar de website van de club. de code staat in .env.
+## De bestanden
+Boomstructuur van de folders en bestanden:
 
-## todo
+└─ quizclub-website/
+   ├─ data/
+   │  ├─ scores.json
+   │  └─ uitslagen.csv
+   ├─ docs/
+   │  └─ beslissingen/ 
+   │     ├─ 0001-gemiste-ronde.md
+   ├─ extra/
+   │  └─ thema-winter/
+   │     ├─ README.md
+   │     └─ winter.css
+   ├─ lib/
+   │  └─ confetti.js
+   ├─ public/
+   │  └─ style.css
+   ├─ tests/
+   │  └─ test.js
+   ├─ .env
+   ├─ .env.example
+   ├─ app.js
+   ├─ LICENSE
+   ├─ NOTES.txt
+   ├─ package.json
+   ├─ README.md
+   └─ stats.js
 
-zie NOTES.txt
+## De regels van de quiz
+
+- De quiz heeft twee rondes. Een speler haalt in elke ronde 0 tot 20 punten.
+- Het totaal van een speler is de som van de twee rondes: 0 tot 40 punten.
+- Een speler is geslaagd met een totaal van minstens 20 punten.
+- Het gemiddelde van de scores zijn alle totalen gedeeld door het aantal spelers
+- een gemiste ronde telt als 0 punten.
+- Een speler krijgt een gouden medaille vanaf 35 punten, zilver vanaf 30 punten, en brons vanaf 25 punten.
+- De winnaar is de speler met het hoogste totaal. Bij een gelijk totaal wint de hoogste score in ronde 2. Is dat ook gelijk, dan is het de eerste speler in de lijst.
+
+## AI-gebruik
+- De volgende berekeningen uit app.js werden verplaats naar stats.js: Het totaal van een speler, de medaille, de winnaar, het aantal geslaagden en het gemiddelde. doStuff en de code in de commentaar werd verwijderd.
+- De tests werden geschreven met behulp van AI.
+- stats.js werd aangepast zodat alle tests slaagden.
+

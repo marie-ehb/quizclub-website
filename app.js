@@ -10,11 +10,11 @@ if (!SITE_CODE) {
   process.exit(1);
 }
 
-let data = JSON.parse(fs.readFileSync('scores.json', 'utf8'));
+let data = JSON.parse(fs.readFileSync('data/scores.json', 'utf8'));
 console.log('data geladen', data.length);
 
 function leesArchief() {
-  let tekst = fs.readFileSync('uitslagen.csv', 'utf8');
+  let tekst = fs.readFileSync('data/uitslagen.csv', 'utf8');
   let regels = tekst.split('\n');
   let res = [];
   for (let i = 1; i < regels.length; i++) {
