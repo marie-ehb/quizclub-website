@@ -2,7 +2,7 @@
 // alles staat hier, dan moet je niet zoeken
 import http from 'http';
 import fs from 'fs';
-import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde } from './stats.js';
+import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from './stats.js';
 
 const SITE_CODE = process.env.SITE_CODE;
 if (!SITE_CODE) {
@@ -85,15 +85,27 @@ const server = http.createServer(function (req, res) {
   } else if (url.pathname == '/speler') {
     let naam = url.searchParams.get('naam');
     let arch = leesArchief();
+    let statistieken = spelerStatistieken(arch, naam);
     let html = kop('Speler');
-    html += '<h1>Resultaten van ' + naam + '</h1><table><tr><th>Datum</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th></tr>';
-    for (let i = 0; i < arch.length; i++) {
-      if (arch[i].naam == naam) {
-        let t = getTot(arch[i]);
-        html += '<tr><td>' + arch[i].datum + '</td><td>' + arch[i].r1 + '</td><td>' + arch[i].r2 + '</td><td>' + t + '</td></tr>';
+    html += '<h1>Resultaten van ' + naam + '</h1>';
+    if (statistieken.besteAvond === null) {
+      html += '<p>Beste avond: geen resultaten</p><p>Aantal medailles: 0</p>';
+      html += '<table><tr><th>Datum</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th></tr>';
+      html += '<tr><td colspan="4">Geen resultaten gevonden.</td></tr></table>';
+    } else {
+      let besteAvond = statistieken.besteAvond;
+      html += '<p>Beste avond: ' + besteAvond.datum + ' (' + getTot(besteAvond) + ' punten)</p>';
+      html += '<p>Aantal medailles: ' + statistieken.aantalMedailles + '</p>';
+      html += '<table><tr><th>Datum</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th></tr>';
+      for (let i = 0; i < arch.length; i++) {
+        if (arch[i].naam == naam) {
+          let t = getTot(arch[i]);
+          html += '<tr><td>' + arch[i].datum + '</td><td>' + arch[i].r1 + '</td><td>' + arch[i].r2 + '</td><td>' + t + '</td></tr>';
+        }
       }
+      html += '</table>';
     }
-    html += '</table>' + voet();
+    html += voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   } else if (url.pathname == '/admin/publiceer') {

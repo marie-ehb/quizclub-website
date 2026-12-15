@@ -1,4 +1,4 @@
-import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde } from '../stats.js';
+import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from '../stats.js';
 
 let fouten = 0;
 
@@ -40,6 +40,36 @@ const spelers = [
 ];
 check('aantal geslaagden met minstens 20 punten', aantalGeslaagden(spelers), 2);
 check('gemiddelde van drie spelers', gemiddelde(spelers), 59 / 3);
+
+const spelerArchief = [
+  { datum: '2024-01-01', naam: 'Alex', r1: 20, r2: 15 },
+  { datum: '2024-02-01', naam: 'Alex', r1: 19, r2: 16 },
+  { datum: '2024-03-01', naam: 'Alex', r1: 19, r2: 16 },
+  { datum: '2024-04-01', naam: 'Alex', r1: 15, r2: 15 },
+  { datum: '2024-05-01', naam: 'Alex', r1: 15, r2: 10 },
+  { datum: '2024-06-01', naam: 'Alex', r1: 12, r2: 12 },
+  { datum: '2024-07-01', naam: 'Alex', r2: 25 },
+  { datum: '2024-08-01', naam: 'Robin', r1: 20, r2: 20 },
+];
+const alexStatistieken = spelerStatistieken(spelerArchief, 'Alex');
+check('beste avond heeft hoogste totaal en hoogste ronde 2', alexStatistieken.besteAvond.datum, '2024-02-01');
+check('beste avond toont de verwachte totaalscore', getTot(alexStatistieken.besteAvond), 35);
+check('telt gouden, zilveren en bronzen medailles', alexStatistieken.aantalMedailles, 6);
+check('gemiste ronde telt als 0 bij medailletelling', medaille(getTot(spelerArchief[6])), 'brons');
+
+const gelijkeBesteAvonden = [
+  { datum: '2024-01-01', naam: 'Alex', r1: 15, r2: 15 },
+  { datum: '2024-02-01', naam: 'Alex', r1: 16, r2: 14 },
+];
+check(
+  'bij gelijke totaalscore en ronde 2 blijft de eerste avond',
+  spelerStatistieken(gelijkeBesteAvonden, 'Alex').besteAvond.datum,
+  '2024-01-01',
+);
+
+const onbekendeStatistieken = spelerStatistieken(spelerArchief, 'Onbekend');
+check('speler zonder resultaten heeft geen beste avond', onbekendeStatistieken.besteAvond, null);
+check('speler zonder resultaten heeft nul medailles', onbekendeStatistieken.aantalMedailles, 0);
 
 if (fouten > 0) {
   process.exitCode = 1;

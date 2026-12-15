@@ -26,7 +26,12 @@ Stuur geen pull requests naar deze repository. Je werk blijft in je eigen fork.
 
 ## Wat het project doet
 
-Dit is een website voor de quizclub. Het toont de scores en resultaten van de laatste quizavond en het archief van alle avonden.
+- Dit is een website voor de quizclub. 
+- Het toont de scores en resultaten van de laatste quizavond, het archief van alle avonden en een individuele log van elke speler.
+- De main page toont de scores van elke speler van de laatste quizavond. Het toont de score van ronde 1, ronde 2 en de totaalscore van elke speler, wie een medaille heeft, wie geslaagd is, de winnaar en de gemiddelde score van de quizavond.
+- Het archief toont een lijst met alle spelers, het aantal quizavonden waar ze aan hebben meegedaan en hun medailles.
+- De spelers hebben een log van quizavonden waar ze aan hebben meegedaan, met de scores van de eerste ronde, tweede ronde en totaalscore.
+- Op de individuele pagina staat er ook hun beste avond en de aantal medailles.
 
 ## Het project starten
 
@@ -65,6 +70,7 @@ Boomstructuur van de folders en bestanden:
    ├─ docs/
    │  └─ beslissingen/ 
    │     ├─ 0001-gemiste-ronde.md
+   │     ├─ 0002-speler-pagina.md
    ├─ extra/
    │  └─ thema-winter/
    │     ├─ README.md
@@ -99,5 +105,4 @@ Boomstructuur van de folders en bestanden:
 - De tests werden geschreven met behulp van AI.
 - stats.js werd aangepast zodat alle tests slaagden.
 - Een commit werd gemaakt met de commit-message 'Fix the medal and average rules" -m "AI: GitHub Copilot fixed stats.js. Checked: all tests pass, diff read.'
-
-
+- Een feature werd geschreven door AI waar het aantal medailles en beste quizavond werd getoond op de spelerspagina. Tests werden ook hiervoor geschreven door AI.

@@ -42,3 +42,25 @@ export function gemiddelde(lijst) {
   }
   return s / lijst.length;
 }
+
+export function spelerStatistieken(lijst, naam) {
+  let besteAvond = null;
+  let aantalMedailles = 0;
+
+  for (let i = 0; i < lijst.length; i++) {
+    let avond = lijst[i];
+    if (avond.naam !== naam) continue;
+
+    if (medaille(getTot(avond))) aantalMedailles++;
+
+    if (
+      besteAvond === null ||
+      getTot(avond) > getTot(besteAvond) ||
+      (getTot(avond) === getTot(besteAvond) && (avond.r2 ?? 0) > (besteAvond.r2 ?? 0))
+    ) {
+      besteAvond = avond;
+    }
+  }
+
+  return { besteAvond, aantalMedailles };
+}
