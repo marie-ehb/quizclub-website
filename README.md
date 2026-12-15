@@ -98,4 +98,6 @@ Boomstructuur van de folders en bestanden:
 - De volgende berekeningen uit app.js werden verplaats naar stats.js: Het totaal van een speler, de medaille, de winnaar, het aantal geslaagden en het gemiddelde. doStuff en de code in de commentaar werd verwijderd.
 - De tests werden geschreven met behulp van AI.
 - stats.js werd aangepast zodat alle tests slaagden.
+- Een commit werd gemaakt met de commit-message 'Fix the medal and average rules" -m "AI: GitHub Copilot fixed stats.js. Checked: all tests pass, diff read.'
+
 
