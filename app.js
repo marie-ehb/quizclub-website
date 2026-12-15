@@ -45,9 +45,11 @@ const server = http.createServer(function (req, res) {
     html += '<table><tr><th>Naam</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th></tr>';
     for (let i = 0; i < data.length; i++) {
       let p = data[i];
+      let r1 = p.r1 ?? 0;
+      let r2 = p.r2 ?? 0;
       let t = getTot(p);
       let kleur = t >= 20 ? 'groen' : 'rood';
-      html += '<tr class="' + kleur + '"><td>' + p.naam + '</td><td>' + p.r1 + '</td><td>' + p.r2 +
+      html += '<tr class="' + kleur + '"><td>' + p.naam + '</td><td>' + r1 + '</td><td>' + r2 +
         '</td><td>' + t + '</td><td>' + medaille(t) + '</td></tr>';
     }
     html += '</table>';
