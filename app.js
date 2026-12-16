@@ -27,7 +27,7 @@ function leesArchief() {
 
 function kop(titel) {
   return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + titel +
-    '</title><link rel="stylesheet" href="/style.css"></head><body>' +
+    '</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/winter.css"></head><body>' +
     '<nav><a href="/">Laatste quizavond</a> <a href="/archief">Archief</a></nav>';
 }
 
@@ -113,6 +113,9 @@ const server = http.createServer(function (req, res) {
   } else if (url.pathname == '/style.css') {
     res.writeHead(200, { 'Content-Type': 'text/css' });
     res.end(fs.readFileSync('public/style.css'));
+  } else if (url.pathname == '/winter.css') {
+    res.writeHead(200, { 'Content-Type': 'text/css' });
+    res.end(fs.readFileSync('public/winter.css'));
   } else {
     res.writeHead(404);
     res.end('niet gevonden');

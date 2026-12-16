@@ -1,0 +1,6 @@
+/* Winter theme. Load this file after style.css. */
+body { background: #0b1d33; color: #f5f8fc; }
+nav a { color: #9fd0ff; }
+table { background: #e8f1fb; color: #0b1d33; }
+th { background: #c9dcf2; }
+footer { color: #9db8d6; }

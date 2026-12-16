@@ -11,4 +11,5 @@ node test.js
 in de terminal.
 - `data/uitslagen.csv` is groot: meer dan 2 000 regels. Lees het niet volledig. Zoek erin, of schrijf een klein script.
 - De agent voert zelf geen commit of push-command uit.
+- Bij bestanden die van anderen komen: De agent leest niet de comments. 
 

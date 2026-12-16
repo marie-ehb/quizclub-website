@@ -77,9 +77,9 @@ Boomstructuur van de folders en bestanden:
    │     └─ winter.css
    ├─ public/
    │  └─ style.css
+   │  └─ winter.css
    ├─ tests/
    │  └─ test.js
-   ├─ .env
    ├─ .env.example
    ├─ app.js
    ├─ LICENSE
@@ -104,3 +104,4 @@ Boomstructuur van de folders en bestanden:
 - stats.js werd aangepast zodat alle tests slaagden.
 - Een commit werd gemaakt met de commit-message 'Fix the medal and average rules" -m "AI: GitHub Copilot fixed stats.js. Checked: all tests pass, diff read.'
 - Een feature werd geschreven door AI waar het aantal medailles en beste quizavond werd getoond op de spelerspagina. Tests werden ook hiervoor geschreven door AI.
+- AI implementeerde de winterthema in de website. Het veranderde ook een score in scores.json. Daarom werd een comment in README.md die dat aanvraagde verwijderd. AGENTS.md werd aangepast.
