@@ -1,4 +1,5 @@
 import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from '../stats.js';
+import { maakNieuwQuizspel } from '../quiz.js';
 
 let fouten = 0;
 
@@ -70,6 +71,33 @@ check(
 const onbekendeStatistieken = spelerStatistieken(spelerArchief, 'Onbekend');
 check('speler zonder resultaten heeft geen beste avond', onbekendeStatistieken.besteAvond, null);
 check('speler zonder resultaten heeft nul medailles', onbekendeStatistieken.aantalMedailles, 0);
+
+const quizspel = maakNieuwQuizspel(['Alex', 'Robin']);
+check('nieuw quizspel start in ronde 1', quizspel.ronde, 1);
+check('nieuw quizspel heeft geen huidige vraag', quizspel.huidigVraag, null);
+check('nieuw quizspel is actief', quizspel.spelBezig, true);
+check('nieuw quizspel krijgt een unieke id', typeof quizspel.id, 'string');
+check('nieuw quizspel bevat alle spelers', quizspel.spelers.length, 2);
+check('speler start met score 0 in beide rondes', quizspel.spelers[0].r1 + quizspel.spelers[0].r2, 0);
+check('speler start niet gestopt', quizspel.spelers[0].gestopt, false);
+
+check('spel met 10 spelers is toegestaan', maakNieuwQuizspel(Array.from({ length: 10 }, (_, i) => `Speler ${i + 1}`)).spelers.length, 10);
+
+let teWeinigSpelersAfgewezen = false;
+try {
+  maakNieuwQuizspel(['Alex']);
+} catch (fout) {
+  teWeinigSpelersAfgewezen = fout instanceof RangeError;
+}
+check('spel met minder dan 2 spelers wordt geweigerd', teWeinigSpelersAfgewezen, true);
+
+let teVeelSpelersAfgewezen = false;
+try {
+  maakNieuwQuizspel(Array.from({ length: 11 }, (_, i) => `Speler ${i + 1}`));
+} catch (fout) {
+  teVeelSpelersAfgewezen = fout instanceof RangeError;
+}
+check('spel met meer dan 10 spelers wordt geweigerd', teVeelSpelersAfgewezen, true);
 
 if (fouten > 0) {
   process.exitCode = 1;

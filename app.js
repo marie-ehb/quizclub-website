@@ -3,6 +3,7 @@
 import http from 'http';
 import fs from 'fs';
 import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from './stats.js';
+import { maakNieuwQuizspel } from './quiz.js';
 
 const SITE_CODE = process.env.SITE_CODE;
 if (!SITE_CODE) {
@@ -12,6 +13,8 @@ if (!SITE_CODE) {
 
 let data = JSON.parse(fs.readFileSync('data/scores.json', 'utf8'));
 console.log('data geladen', data.length);
+
+let quizspel = null;
 
 function leesArchief() {
   let tekst = fs.readFileSync('data/uitslagen.csv', 'utf8');
