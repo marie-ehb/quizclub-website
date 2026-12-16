@@ -32,7 +32,7 @@ function kop(titel) {
 }
 
 function voet() {
-  return '<footer>Quizclub - alle rechten voorbehouden</footer></body></html>';
+  return '<footer>Quizclub - Released under the MIT License.Copyright (c) 2026 Dimatri Godunov. See the LICENSE file for the full text.</footer></body></html>';
 }
 
 const server = http.createServer(function (req, res) {
@@ -57,8 +57,6 @@ const server = http.createServer(function (req, res) {
     html += '<p class="winnaar">Winnaar: ' + w.naam + ' (' + getTot(w) + ')</p>';
     html += '<p>Geslaagd: ' + aantalGeslaagden(data) + ' van 8</p>';
     html += '<p>Gemiddelde: ' + gemiddelde(data) + '</p>';
-    // confetti voor de winnaar!!
-    html += '<script src="/lib/confetti.js"></script><script>feestregen();</script>';
     html += voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
@@ -112,9 +110,6 @@ const server = http.createServer(function (req, res) {
     console.log('publiceren met code ' + SITE_CODE);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(kop('Publiceren') + '<p>Uitslag verstuurd naar de website van de club.</p>' + voet());
-  } else if (url.pathname == '/lib/confetti.js') {
-    res.writeHead(200, { 'Content-Type': 'text/javascript' });
-    res.end(fs.readFileSync('lib/confetti.js'));
   } else if (url.pathname == '/style.css') {
     res.writeHead(200, { 'Content-Type': 'text/css' });
     res.end(fs.readFileSync('public/style.css'));

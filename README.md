@@ -75,8 +75,6 @@ Boomstructuur van de folders en bestanden:
    │  └─ thema-winter/
    │     ├─ README.md
    │     └─ winter.css
-   ├─ lib/
-   │  └─ confetti.js
    ├─ public/
    │  └─ style.css
    ├─ tests/
