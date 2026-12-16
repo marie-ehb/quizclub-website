@@ -32,6 +32,7 @@ Stuur geen pull requests naar deze repository. Je werk blijft in je eigen fork.
 - Het archief toont een lijst met alle spelers, het aantal quizavonden waar ze aan hebben meegedaan en hun medailles.
 - De spelers hebben een log van quizavonden waar ze aan hebben meegedaan, met de scores van de eerste ronde, tweede ronde en totaalscore.
 - Op de individuele pagina staat er ook hun beste avond en de aantal medailles.
+- Aan het project wordt een quizspel toegevoegd, die de quizavond simuleert. Deze kan door meerdere spelers op één computer in de browser gespeeld worden. 
 
 ## Het project starten
 
@@ -97,4 +98,8 @@ Boomstructuur van de folders en bestanden:
 - een gemiste ronde telt als 0 punten.
 - Een speler krijgt een gouden medaille vanaf 35 punten, zilver vanaf 30 punten, en brons vanaf 25 punten.
 - De winnaar is de speler met het hoogste totaal. Bij een gelijk totaal wint de hoogste score in ronde 2. Is dat ook gelijk, dan is het de eerste speler in de lijst.
-
+- De volgende regels gaan over het quizspel. Minimaal 2 en maximaal 10 spelers kunnen samen in een browser spelen.
+- Een ronde bestaat uit 10 vragen, elk met 2 punten. De 10 vragen behoren tot dezelfde categorie. Elke vraag heeft vier keuzes waarvan een het juiste antwoord is. Enkel volledige punten per vraag worden gegeven als het antwoord juist is.
+- Een aparte scorebord wordt gemaakt voor de quizspel. Deze verdwijnt als een nieuw quizspel wordt aangemaakt. De scorebord werkt hetzelfde als de scorebord voor de quizavond.
+- Bij een gelijke stand gelden dezelfde regels als bij de quizavond. Een speler die stopt zal de laatste score behouden die hij/zij had. Hij/zij mag niet verder spelen als er een volgende ronde is.
+- Voor de rest gelden dezelfde regels als bij de quizavond.
