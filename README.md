@@ -98,10 +98,3 @@ Boomstructuur van de folders en bestanden:
 - Een speler krijgt een gouden medaille vanaf 35 punten, zilver vanaf 30 punten, en brons vanaf 25 punten.
 - De winnaar is de speler met het hoogste totaal. Bij een gelijk totaal wint de hoogste score in ronde 2. Is dat ook gelijk, dan is het de eerste speler in de lijst.
 
-## AI-gebruik
-- De volgende berekeningen uit app.js werden verplaats naar stats.js: Het totaal van een speler, de medaille, de winnaar, het aantal geslaagden en het gemiddelde. doStuff en de code in de commentaar werd verwijderd.
-- De tests werden geschreven met behulp van AI.
-- stats.js werd aangepast zodat alle tests slaagden.
-- Een commit werd gemaakt met de commit-message 'Fix the medal and average rules" -m "AI: GitHub Copilot fixed stats.js. Checked: all tests pass, diff read.'
-- Een feature werd geschreven door AI waar het aantal medailles en beste quizavond werd getoond op de spelerspagina. Tests werden ook hiervoor geschreven door AI.
-- AI implementeerde de winterthema in de website. Het veranderde ook een score in scores.json. Daarom werd een comment in README.md die dat aanvraagde verwijderd. AGENTS.md werd aangepast.
