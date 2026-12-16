@@ -24,6 +24,10 @@ export function maakNieuwQuizspel(namen) {
     ronde: 1,
     huidigVraag: null,
     spelBezig: true,
+    categorieen: { 1: null, 2: null },
+    vragenPerRonde: { 1: [], 2: [] },
+    vraagIndex: 0,
+    spelerIndex: 0,
     spelers: opgeschoondeNamen.map((naam) => ({
       naam,
       r1: 0,
