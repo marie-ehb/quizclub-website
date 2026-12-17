@@ -13,6 +13,10 @@ export function medaille(t) {
   return '';
 }
 
+export function isGeslaagd(p) {
+  return getTot(p) >= 20;
+}
+
 export function winnaar(lijst) {
   let w = lijst[0];
   for (let i = 0; i < lijst.length; i++) {
@@ -30,7 +34,7 @@ export function winnaar(lijst) {
 export function aantalGeslaagden(lijst) {
   let geslaagd = 0;
   for (let i = 0; i < lijst.length; i++) {
-    if (getTot(lijst[i]) >= 20) geslaagd++;
+    if (isGeslaagd(lijst[i])) geslaagd++;
   }
   return geslaagd;
 }

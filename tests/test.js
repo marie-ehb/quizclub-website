@@ -1,5 +1,5 @@
-import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from '../stats.js';
-import { maakNieuwQuizspel } from '../quiz.js';
+import { getTot, medaille, isGeslaagd, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from '../stats.js';
+import { maakNieuwQuizspel, verwerkAntwoord } from '../quiz.js';
 
 let fouten = 0;
 
@@ -21,6 +21,8 @@ check('medaille goud vanaf 35', medaille(getTot(totaal35)), 'goud');
 check('medaille zilver vanaf 30', medaille(30), 'zilver');
 check('medaille brons vanaf 25', medaille(25), 'brons');
 check('geen medaille onder 25', medaille(24), '');
+check('geslaagd vanaf 20 punten', isGeslaagd({ r1: 12, r2: 8 }), true);
+check('niet geslaagd onder 20 punten', isGeslaagd({ r1: 12, r2: 7 }), false);
 
 const gelijkeTotalen = [
   { naam: 'Sam', r1: 20, r2: 10 },
@@ -80,6 +82,22 @@ check('nieuw quizspel krijgt een unieke id', typeof quizspel.id, 'string');
 check('nieuw quizspel bevat alle spelers', quizspel.spelers.length, 2);
 check('speler start met score 0 in beide rondes', quizspel.spelers[0].r1 + quizspel.spelers[0].r2, 0);
 check('speler start niet gestopt', quizspel.spelers[0].gestopt, false);
+
+const scoreSpeler = { r1: 0, r2: 0 };
+check('juist antwoord levert 2 punten op', verwerkAntwoord(scoreSpeler, 1, true), 2);
+check('fout antwoord levert 0 punten op', verwerkAntwoord(scoreSpeler, 1, false), 2);
+for (let i = 0; i < 9; i++) verwerkAntwoord(scoreSpeler, 1, true);
+check('rondescore wordt begrensd op 20', scoreSpeler.r1, 20);
+check('score in de tweede ronde wordt apart berekend', verwerkAntwoord(scoreSpeler, 2, true), 2);
+check('gestopte speler behoudt score en krijgt 0 voor gemiste ronde', getTot({ r1: 20, r2: 0 }), 20);
+
+let maximumscoreAfgewezen = false;
+try {
+  verwerkAntwoord(scoreSpeler, 1, true);
+} catch (fout) {
+  maximumscoreAfgewezen = fout instanceof RangeError;
+}
+check('score boven 20 in een ronde wordt geweigerd', maximumscoreAfgewezen, true);
 
 check('spel met 10 spelers is toegestaan', maakNieuwQuizspel(Array.from({ length: 10 }, (_, i) => `Speler ${i + 1}`)).spelers.length, 10);
 

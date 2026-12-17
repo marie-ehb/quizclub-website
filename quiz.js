@@ -36,3 +36,27 @@ export function maakNieuwQuizspel(namen) {
     })),
   };
 }
+
+export function verwerkAntwoord(speler, ronde, isJuist) {
+  if (!speler || typeof speler !== 'object') {
+    throw new TypeError('Een geldige speler is vereist.');
+  }
+  if (ronde !== 1 && ronde !== 2) {
+    throw new RangeError('Ronde moet 1 of 2 zijn.');
+  }
+  if (typeof isJuist !== 'boolean') {
+    throw new TypeError('Het antwoord moet als juist of onjuist worden meegegeven.');
+  }
+
+  const scoreVeld = ronde === 1 ? 'r1' : 'r2';
+  const score = speler[scoreVeld];
+  if (!Number.isInteger(score) || score < 0 || score > 20 || score % 2 !== 0) {
+    throw new RangeError('De rondescore moet een even getal tussen 0 en 20 zijn.');
+  }
+  if (isJuist && score === 20) {
+    throw new RangeError('De maximumscore voor deze ronde is al bereikt.');
+  }
+
+  speler[scoreVeld] = score + (isJuist ? 2 : 0);
+  return speler[scoreVeld];
+}

@@ -2,8 +2,8 @@
 // alles staat hier, dan moet je niet zoeken
 import http from 'http';
 import fs from 'fs';
-import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from './stats.js';
-import { maakNieuwQuizspel } from './quiz.js';
+import { getTot, medaille, isGeslaagd, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from './stats.js';
+import { maakNieuwQuizspel, verwerkAntwoord } from './quiz.js';
 
 const SITE_CODE = process.env.SITE_CODE;
 if (!SITE_CODE) {
@@ -92,12 +92,14 @@ function scorebordHtml() {
   let html = kop('Quizscorebord');
   html += '<h1>Scorebord quizspel</h1>';
   html += '<p>Ronde ' + quizspel.ronde + '</p>';
-  html += '<table><tr><th>Naam</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th><th>Status</th></tr>';
+  html += '<table><tr><th>Naam</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th><th>Geslaagd</th><th>Status</th></tr>';
   for (const speler of quizspel.spelers) {
     let totaal = getTot(speler);
+    let scoreDefinitief = speler.gestopt || !quizspel.spelBezig;
     html += '<tr><td>' + escapeHtml(speler.naam) + '</td><td>' + speler.r1 +
       '</td><td>' + speler.r2 + '</td><td>' + totaal +
       '</td><td>' + escapeHtml(medaille(totaal)) +
+      '</td><td>' + (scoreDefinitief ? (isGeslaagd(speler) ? 'Ja' : 'Nee') : 'Nog te bepalen') +
       '</td><td>' + (speler.gestopt ? 'Gestopt' : 'Actief') + '</td></tr>';
   }
   html += '</table>';
@@ -244,10 +246,7 @@ const server = http.createServer(async function (req, res) {
         let speler = quizspel.spelers[spelerIndex];
         if (speler.gestopt) throw new Error('Deze speler is gestopt.');
 
-        if (antwoord === quizspel.huidigVraag.juist) {
-          let scoreVeld = quizspel.ronde === 1 ? 'r1' : 'r2';
-          speler[scoreVeld] = Math.min(20, speler[scoreVeld] + 2);
-        }
+        verwerkAntwoord(speler, quizspel.ronde, antwoord === quizspel.huidigVraag.juist);
 
         let volgende = volgendeActieveSpelerIndex(spelerIndex + 1);
         if (volgende !== -1) {
