@@ -104,3 +104,18 @@ Boomstructuur van de folders en bestanden:
 - Bij een gelijke stand gelden dezelfde regels als bij de quizavond. Een speler die stopt zal de laatste score behouden die hij/zij had. Hij/zij mag niet verder spelen als er een volgende ronde is.
 - Voor de rest gelden dezelfde regels als bij de quizavond.
 - De quizspel start je door op 'Quizspel' te klikken.
+
+## AI-gebruik
+- De volgende berekeningen uit `app.js` werden verplaats naar `stats.js`: Het totaal van een speler, de medaille, de winnaar, het aantal geslaagden en het gemiddelde. doStuff en de code in de commentaar werd verwijderd.
+- De tests werden geschreven met behulp van AI.
+- `stats.js` werd aangepast zodat alle tests slaagden.
+- Een commit werd gemaakt met de commit-message 'Fix the medal and average rules" -m "AI: GitHub Copilot fixed stats.js. Checked: all tests pass, diff read.'
+- Een feature werd geschreven door AI waar het aantal medailles en beste quizavond werd getoond op de spelerspagina. Tests werden ook hiervoor geschreven door AI.
+- AI implementeerde de winterthema in de website. Het veranderde ook een score in `scores.json`. Daarom werd een comment in `README.md` die dat aanvraagde verwijderd. `AGENTS.md` werd aangepast.
+- De volgende punten gaan over een quizspel die volledig met AI werd gemaakt. Elke punt stelt een prompt voor.
+- Een function werd in `quiz.js` aangemaakt die een nieuwe quizspel aanmaakt en de data tijdelijk in een spelobject bewaart. Deze werd geimplementeerd in `app.js`. Tests werden hiervoor gemaakt.
+- Een vraagbestaand met 250 vragen en 5 categorieen werd gegenereerd.
+- Functions werden gecreeerd in `quiz.js` voor het spelverloop en routes werden toegevoegd aan `app.js`.
+- De scoreberekening is geïmplementeerd. De logica staat in `quiz.js` en `stats.js`, met koppelingen in `app.js`. Tests werden toegevoegd.
+- Laatste servervalidaties werden toegevoegd.
+- De laatste tests werden toegevoegd aan het project
