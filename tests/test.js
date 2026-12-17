@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { getTot, medaille, isGeslaagd, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from '../stats.js';
 import {
   maakNieuwQuizspel,
@@ -26,6 +27,39 @@ function wordtAfgewezen(actie) {
   return false;
 }
 
+const vragen = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url), 'utf8'));
+const categorieen = ['Cultuur', 'Actualiteit', 'Geschiedenis', 'Wetenschap', 'Sport'];
+check('vraagbestand bevat precies 250 vragen', vragen.length, 250);
+check(
+  'vraagbestand bevat alle vereiste categorieën',
+  [...new Set(vragen.map((vraag) => vraag.categorie))].sort().join(','),
+  categorieen.slice().sort().join(','),
+);
+for (const categorie of categorieen) {
+  const categorievraag = vragen.filter((vraag) => vraag.categorie === categorie);
+  check(`${categorie} bevat 50 vragen`, categorievraag.length, 50);
+  for (let moeilijkheid = 1; moeilijkheid <= 5; moeilijkheid++) {
+    check(
+      `${categorie} bevat 10 vragen op moeilijkheid ${moeilijkheid}`,
+      categorievraag.filter((vraag) => vraag.moeilijkheid === moeilijkheid).length,
+      10,
+    );
+  }
+}
+check(
+  'elke vraag heeft tekst, vier keuzes en één geldige juiste keuze',
+  vragen.every((vraag) =>
+    typeof vraag.vraag === 'string' &&
+    vraag.vraag.length > 0 &&
+    Array.isArray(vraag.keuzes) &&
+    vraag.keuzes.length === 4 &&
+    Number.isInteger(vraag.juist) &&
+    vraag.juist >= 0 &&
+    vraag.juist < vraag.keuzes.length
+  ),
+  true,
+);
+
 const gemisteRonde = { naam: 'Alex', r1: 0, r2: 14 };
 check('gemiste ronde telt als 0', getTot(gemisteRonde), 14);
 
@@ -35,6 +69,8 @@ check('medaille goud vanaf 35', medaille(getTot(totaal35)), 'goud');
 check('medaille zilver vanaf 30', medaille(30), 'zilver');
 check('medaille brons vanaf 25', medaille(25), 'brons');
 check('geen medaille onder 25', medaille(24), '');
+check('brons net onder zilver', medaille(29), 'brons');
+check('zilver net onder goud', medaille(34), 'zilver');
 check('geslaagd vanaf 20 punten', isGeslaagd({ r1: 12, r2: 8 }), true);
 check('niet geslaagd onder 20 punten', isGeslaagd({ r1: 12, r2: 7 }), false);
 
@@ -49,6 +85,12 @@ const volledigGelijk = [
   { naam: 'Tweede', r1: 15, r2: 15 },
 ];
 check('bij gelijke rondes wint de eerste in de lijst', winnaar(volledigGelijk).naam, 'Eerste');
+check(
+  'hoogste totaal wint zonder toepassing van de gelijkspelregels',
+  winnaar([{ naam: 'Hoog ronde 2', r1: 15, r2: 10 }, { naam: 'Hoog totaal', r1: 20, r2: 10 }]).naam,
+  'Hoog totaal',
+);
+check('totaal kan 40 punten bedragen', getTot({ r1: 20, r2: 20 }), 40);
 
 const spelers = [
   { naam: 'Alex', r1: 12, r2: 8 },
@@ -89,10 +131,12 @@ check('speler zonder resultaten heeft geen beste avond', onbekendeStatistieken.b
 check('speler zonder resultaten heeft nul medailles', onbekendeStatistieken.aantalMedailles, 0);
 
 const quizspel = maakNieuwQuizspel(['Alex', 'Robin']);
+const tweedeQuizspel = maakNieuwQuizspel(['Alex', 'Robin']);
 check('nieuw quizspel start in ronde 1', quizspel.ronde, 1);
 check('nieuw quizspel heeft geen huidige vraag', quizspel.huidigVraag, null);
 check('nieuw quizspel is actief', quizspel.spelBezig, true);
 check('nieuw quizspel krijgt een unieke id', typeof quizspel.id, 'string');
+check('nieuw quizspel krijgt een andere id dan het vorige spel', quizspel.id !== tweedeQuizspel.id, true);
 check('nieuw quizspel bevat alle spelers', quizspel.spelers.length, 2);
 check('speler start met score 0 in beide rondes', quizspel.spelers[0].r1 + quizspel.spelers[0].r2, 0);
 check('speler start niet gestopt', quizspel.spelers[0].gestopt, false);
@@ -125,6 +169,20 @@ check(
   wordtAfgewezen(() => valideerVraagActie(quizspel, { ...contextVraag, spelerIndex: 1 })),
   true,
 );
+quizspel.spelers[0].gestopt = true;
+check(
+  'gestopte speler kan geen vraagactie meer uitvoeren',
+  wordtAfgewezen(() => valideerVraagActie(quizspel, contextVraag)),
+  true,
+);
+quizspel.spelers[0].gestopt = false;
+quizspel.huidigVraag = null;
+check(
+  'vraagactie zonder actieve vraag wordt geweigerd',
+  wordtAfgewezen(() => valideerVraagActie(quizspel, contextVraag)),
+  true,
+);
+quizspel.huidigVraag = {};
 
 const scoreSpeler = { r1: 0, r2: 0 };
 check('juist antwoord levert 2 punten op', verwerkAntwoord(scoreSpeler, 1, true), 2);
@@ -141,6 +199,23 @@ try {
   maximumscoreAfgewezen = fout instanceof RangeError;
 }
 check('score boven 20 in een ronde wordt geweigerd', maximumscoreAfgewezen, true);
+check(
+  'ongeldig rondennummer wordt geweigerd',
+  wordtAfgewezen(() => verwerkAntwoord({ r1: 0, r2: 0 }, 3, true)),
+  true,
+);
+check(
+  'niet-boolean correctheidswaarde wordt geweigerd',
+  wordtAfgewezen(() => verwerkAntwoord({ r1: 0, r2: 0 }, 1, 1)),
+  true,
+);
+check(
+  'ongeldige bestaande rondescore wordt geweigerd',
+  wordtAfgewezen(() => verwerkAntwoord({ r1: 3, r2: 0 }, 1, false)),
+  true,
+);
+check('ronde 1 blijft behouden wanneer ronde 2 wordt gescoord', scoreSpeler.r1, 20);
+check('maximale totaalscore krijgt goud', medaille(getTot({ r1: 20, r2: 20 })), 'goud');
 
 check('spel met 10 spelers is toegestaan', maakNieuwQuizspel(Array.from({ length: 10 }, (_, i) => `Speler ${i + 1}`)).spelers.length, 10);
 
@@ -159,6 +234,26 @@ try {
   teVeelSpelersAfgewezen = fout instanceof RangeError;
 }
 check('spel met meer dan 10 spelers wordt geweigerd', teVeelSpelersAfgewezen, true);
+check(
+  'dubbele spelersnamen worden geweigerd',
+  wordtAfgewezen(() => maakNieuwQuizspel(['Alex', 'Alex'])),
+  true,
+);
+check(
+  'lege spelersnaam wordt geweigerd',
+  wordtAfgewezen(() => maakNieuwQuizspel(['Alex', '   '])),
+  true,
+);
+check(
+  'spelersnaam wordt opgeschoond',
+  maakNieuwQuizspel([' Alex ', 'Robin']).spelers[0].naam,
+  'Alex',
+);
+check(
+  'spelersnaam van precies 50 tekens is toegestaan',
+  maakNieuwQuizspel(['Alex', 'R'.repeat(50)]).spelers[1].naam.length,
+  50,
+);
 
 check(
   'spelersnaam langer dan 50 tekens wordt geweigerd',
