@@ -193,7 +193,7 @@ const server = http.createServer(async function (req, res) {
     html += '</table>';
     let w = winnaar(data);
     html += '<p class="winnaar">Winnaar: ' + escapeHtml(w.naam) + ' (' + escapeHtml(getTot(w)) + ')</p>';
-    html += '<p>Geslaagd: ' + escapeHtml(aantalGeslaagden(data)) + ' van 8</p>';
+    html += '<p>Geslaagd: ' + escapeHtml(aantalGeslaagden(data)) + ' van ' +  escapeHtml(data.length) + '</p>';
     html += '<p>Gemiddelde: ' + escapeHtml(gemiddelde(data)) + '</p>';
     html += voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
