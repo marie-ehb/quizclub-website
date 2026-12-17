@@ -66,6 +66,7 @@ Boomstructuur van de folders en bestanden:
 
 └─ quizclub-website/
    ├─ data/
+   │  ├─ questions.json   
    │  ├─ scores.json
    │  └─ uitslagen.csv
    ├─ docs/
@@ -82,10 +83,12 @@ Boomstructuur van de folders en bestanden:
    ├─ tests/
    │  └─ test.js
    ├─ .env.example
+   ├─ AGENTS.md   
    ├─ app.js
    ├─ LICENSE
    ├─ NOTES.txt
    ├─ package.json
+   ├─ quiz.js   
    ├─ README.md
    └─ stats.js
 
