@@ -103,3 +103,4 @@ Boomstructuur van de folders en bestanden:
 - Een aparte scorebord wordt gemaakt voor de quizspel. Deze verdwijnt als een nieuw quizspel wordt aangemaakt. De scorebord werkt hetzelfde als de scorebord voor de quizavond.
 - Bij een gelijke stand gelden dezelfde regels als bij de quizavond. Een speler die stopt zal de laatste score behouden die hij/zij had. Hij/zij mag niet verder spelen als er een volgende ronde is.
 - Voor de rest gelden dezelfde regels als bij de quizavond.
+- De quizspel start je door op 'Quizspel' te klikken.
