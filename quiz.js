@@ -15,6 +15,10 @@ export function maakNieuwQuizspel(namen) {
     throw new TypeError('Elke speler heeft een naam nodig.');
   }
 
+  if (opgeschoondeNamen.some((naam) => naam.length > 50)) {
+    throw new RangeError('Een spelersnaam mag maximaal 50 tekens bevatten.');
+  }
+
   if (new Set(opgeschoondeNamen).size !== opgeschoondeNamen.length) {
     throw new TypeError('Elke spelernaam moet uniek zijn.');
   }
@@ -59,4 +63,30 @@ export function verwerkAntwoord(speler, ronde, isJuist) {
 
   speler[scoreVeld] = score + (isJuist ? 2 : 0);
   return speler[scoreVeld];
+}
+
+export function valideerSpelActie(spel, context) {
+  if (!spel || context.gameId !== spel.id) {
+    throw new Error('Dit formulier hoort niet bij het actieve quizspel.');
+  }
+  if (context.ronde !== spel.ronde) {
+    throw new Error('Deze actie hoort bij een andere ronde.');
+  }
+}
+
+export function valideerVraagActie(spel, context) {
+  valideerSpelActie(spel, context);
+  if (!spel.spelBezig || spel.huidigVraag === null) {
+    throw new Error('Er is momenteel geen actieve vraag.');
+  }
+  if (context.vraagIndex !== spel.vraagIndex) {
+    throw new Error('Deze vraag is niet meer actief.');
+  }
+  if (context.spelerIndex !== spel.spelerIndex) {
+    throw new Error('Dit formulier hoort niet bij de speler aan beurt.');
+  }
+  const speler = spel.spelers[spel.spelerIndex];
+  if (!speler || speler.gestopt) {
+    throw new Error('Deze speler kan niet meer spelen.');
+  }
 }

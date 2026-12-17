@@ -3,7 +3,7 @@
 import http from 'http';
 import fs from 'fs';
 import { getTot, medaille, isGeslaagd, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from './stats.js';
-import { maakNieuwQuizspel, verwerkAntwoord } from './quiz.js';
+import { maakNieuwQuizspel, valideerSpelActie, valideerVraagActie, verwerkAntwoord } from './quiz.js';
 
 const SITE_CODE = process.env.SITE_CODE;
 if (!SITE_CODE) {
@@ -74,7 +74,10 @@ function startRonde(ronde) {
   quizspel.ronde = ronde;
   quizspel.vraagIndex = 0;
   quizspel.spelerIndex = eersteActieveSpelerIndex();
-  quizspel.huidigVraag = quizspel.vragenPerRonde[ronde][0] ?? null;
+  quizspel.huidigVraag = quizspel.spelerIndex === -1
+    ? null
+    : quizspel.vragenPerRonde[ronde][0] ?? null;
+  if (quizspel.spelerIndex === -1) quizspel.spelBezig = false;
 }
 
 function eersteActieveSpelerIndex() {
@@ -88,30 +91,62 @@ function volgendeActieveSpelerIndex(vanaf) {
   return -1;
 }
 
+function leesGeheelGetal(velden, naam) {
+  const waarde = velden.get(naam);
+  if (waarde === null || !/^(0|[1-9]\d*)$/.test(waarde)) {
+    throw new Error('Ongeldige waarde voor ' + naam + '.');
+  }
+  return Number(waarde);
+}
+
+function valideerSpelContext(velden) {
+  valideerSpelActie(quizspel, {
+    gameId: velden.get('gameId'),
+    ronde: leesGeheelGetal(velden, 'ronde'),
+  });
+}
+
+function valideerVraagContext(velden) {
+  valideerVraagActie(quizspel, {
+    gameId: velden.get('gameId'),
+    ronde: leesGeheelGetal(velden, 'ronde'),
+    vraagIndex: leesGeheelGetal(velden, 'vraagIndex'),
+    spelerIndex: leesGeheelGetal(velden, 'spelerIndex'),
+  });
+}
+
 function scorebordHtml() {
   let html = kop('Quizscorebord');
   html += '<h1>Scorebord quizspel</h1>';
-  html += '<p>Ronde ' + quizspel.ronde + '</p>';
+  html += '<p>Ronde ' + escapeHtml(quizspel.ronde) + '</p>';
   html += '<table><tr><th>Naam</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th><th>Geslaagd</th><th>Status</th></tr>';
   for (const speler of quizspel.spelers) {
     let totaal = getTot(speler);
     let scoreDefinitief = speler.gestopt || !quizspel.spelBezig;
-    html += '<tr><td>' + escapeHtml(speler.naam) + '</td><td>' + speler.r1 +
-      '</td><td>' + speler.r2 + '</td><td>' + totaal +
+    html += '<tr><td>' + escapeHtml(speler.naam) + '</td><td>' + escapeHtml(speler.r1) +
+      '</td><td>' + escapeHtml(speler.r2) + '</td><td>' + escapeHtml(totaal) +
       '</td><td>' + escapeHtml(medaille(totaal)) +
       '</td><td>' + (scoreDefinitief ? (isGeslaagd(speler) ? 'Ja' : 'Nee') : 'Nog te bepalen') +
       '</td><td>' + (speler.gestopt ? 'Gestopt' : 'Actief') + '</td></tr>';
   }
   html += '</table>';
-  if (quizspel.ronde === 1) {
-    html += '<form method="post" action="/quiz/volgende-ronde"><button type="submit">Naar ronde 2</button></form>';
-  } else {
+  if (quizspel.ronde === 1 && quizspel.spelBezig && quizspel.huidigVraag === null) {
+    html += '<form method="post" action="/quiz/volgende-ronde">';
+    html += '<input type="hidden" name="gameId" value="' + escapeHtml(quizspel.id) + '">';
+    html += '<input type="hidden" name="ronde" value="1">';
+    html += '<button type="submit">Naar ronde 2</button></form>';
+  } else if (!quizspel.spelBezig) {
     let winnaarSpeler = winnaar(quizspel.spelers);
     html += '<p class="winnaar">Winnaar: ' + escapeHtml(winnaarSpeler.naam) +
-      ' (' + getTot(winnaarSpeler) + ' punten)</p>';
-    html += '<p>Gemiddelde: ' + gemiddelde(quizspel.spelers) + '</p>';
+      ' (' + escapeHtml(getTot(winnaarSpeler)) + ' punten)</p>';
+    html += '<p>Gemiddelde: ' + escapeHtml(gemiddelde(quizspel.spelers)) + '</p>';
+  } else {
+    html += '<p><a href="/quiz/vraag">Verder spelen</a></p>';
   }
-  html += '<form method="post" action="/quiz/nieuw"><button type="submit">Nieuw quizspel</button></form>';
+  html += '<form method="post" action="/quiz/nieuw">';
+  html += '<input type="hidden" name="gameId" value="' + escapeHtml(quizspel.id) + '">';
+  html += '<input type="hidden" name="ronde" value="' + quizspel.ronde + '">';
+  html += '<button type="submit">Nieuw quizspel</button></form>';
   html += voet();
   return html;
 }
@@ -129,7 +164,7 @@ function leesArchief() {
 }
 
 function kop(titel) {
-  return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + titel +
+  return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + escapeHtml(titel) +
     '</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/winter.css"></head><body>' +
     '<nav><a href="/">Laatste quizavond</a> <a href="/archief">Archief</a> <a href="/quiz">Quizspel</a></nav>';
 }
@@ -152,14 +187,14 @@ const server = http.createServer(async function (req, res) {
       let r2 = p.r2 ?? 0;
       let t = getTot(p);
       let kleur = t >= 20 ? 'groen' : 'rood';
-      html += '<tr class="' + kleur + '"><td>' + p.naam + '</td><td>' + r1 + '</td><td>' + r2 +
-        '</td><td>' + t + '</td><td>' + medaille(t) + '</td></tr>';
+      html += '<tr class="' + kleur + '"><td>' + escapeHtml(p.naam) + '</td><td>' + escapeHtml(r1) + '</td><td>' + escapeHtml(r2) +
+        '</td><td>' + escapeHtml(t) + '</td><td>' + escapeHtml(medaille(t)) + '</td></tr>';
     }
     html += '</table>';
     let w = winnaar(data);
-    html += '<p class="winnaar">Winnaar: ' + w.naam + ' (' + getTot(w) + ')</p>';
-    html += '<p>Geslaagd: ' + aantalGeslaagden(data) + ' van 8</p>';
-    html += '<p>Gemiddelde: ' + gemiddelde(data) + '</p>';
+    html += '<p class="winnaar">Winnaar: ' + escapeHtml(w.naam) + ' (' + escapeHtml(getTot(w)) + ')</p>';
+    html += '<p>Geslaagd: ' + escapeHtml(aantalGeslaagden(data)) + ' van 8</p>';
+    html += '<p>Gemiddelde: ' + escapeHtml(gemiddelde(data)) + '</p>';
     html += voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
@@ -219,6 +254,9 @@ const server = http.createServer(async function (req, res) {
         html += '<p><strong>' + escapeHtml(speler.naam) + '</strong>, kies een antwoord:</p>';
         html += '<h2>' + escapeHtml(vraag.vraag) + '</h2>';
         html += '<form method="post" action="/quiz/antwoord">';
+        html += '<input type="hidden" name="gameId" value="' + escapeHtml(quizspel.id) + '">';
+        html += '<input type="hidden" name="ronde" value="' + quizspel.ronde + '">';
+        html += '<input type="hidden" name="vraagIndex" value="' + quizspel.vraagIndex + '">';
         html += '<input type="hidden" name="spelerIndex" value="' + quizspel.spelerIndex + '">';
         for (let i = 0; i < vraag.keuzes.length; i++) {
           html += '<label><input type="radio" name="antwoord" value="' + i + '" required> ' +
@@ -226,6 +264,9 @@ const server = http.createServer(async function (req, res) {
         }
         html += '<button type="submit">Antwoord geven</button></form>';
         html += '<form method="post" action="/quiz/stop">';
+        html += '<input type="hidden" name="gameId" value="' + escapeHtml(quizspel.id) + '">';
+        html += '<input type="hidden" name="ronde" value="' + quizspel.ronde + '">';
+        html += '<input type="hidden" name="vraagIndex" value="' + quizspel.vraagIndex + '">';
         html += '<input type="hidden" name="spelerIndex" value="' + quizspel.spelerIndex + '">';
         html += '<button type="submit">Ik stop</button></form>' + voet();
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -239,10 +280,10 @@ const server = http.createServer(async function (req, res) {
     } else {
       try {
         let velden = await leesPost(req);
-        let spelerIndex = Number(velden.get('spelerIndex'));
-        let antwoord = Number(velden.get('antwoord'));
-        if (spelerIndex !== quizspel.spelerIndex) throw new Error('Dit antwoord is niet aan de beurtige speler.');
-        if (!Number.isInteger(antwoord) || antwoord < 0 || antwoord >= 4) throw new Error('Ongeldig antwoord.');
+        valideerVraagContext(velden);
+        let spelerIndex = quizspel.spelerIndex;
+        let antwoord = leesGeheelGetal(velden, 'antwoord');
+        if (antwoord >= quizspel.huidigVraag.keuzes.length) throw new Error('Ongeldig antwoord.');
         let speler = quizspel.spelers[spelerIndex];
         if (speler.gestopt) throw new Error('Deze speler is gestopt.');
 
@@ -280,8 +321,8 @@ const server = http.createServer(async function (req, res) {
     } else {
       try {
         let velden = await leesPost(req);
-        let spelerIndex = Number(velden.get('spelerIndex'));
-        if (spelerIndex !== quizspel.spelerIndex) throw new Error('Alleen de speler aan beurt kan stoppen.');
+        valideerVraagContext(velden);
+        let spelerIndex = quizspel.spelerIndex;
         quizspel.spelers[spelerIndex].gestopt = true;
 
         let volgende = volgendeActieveSpelerIndex(spelerIndex + 1);
@@ -317,18 +358,41 @@ const server = http.createServer(async function (req, res) {
       res.end(scorebordHtml());
     }
   } else if (url.pathname == '/quiz/volgende-ronde' && req.method == 'POST') {
-    if (!quizspel || quizspel.ronde !== 1) {
-      res.writeHead(303, { Location: '/quiz/scorebord' });
-      res.end();
-    } else {
+    try {
+      let velden = await leesPost(req);
+      valideerSpelContext(velden);
+      if (quizspel.ronde !== 1 || quizspel.huidigVraag !== null || !quizspel.spelBezig) {
+        throw new Error('Ronde 2 kan pas starten wanneer ronde 1 is afgerond.');
+      }
       startRonde(2);
       res.writeHead(303, { Location: '/quiz/vraag' });
       res.end();
+    } catch (fout) {
+      let html = kop('Ronde niet beschikbaar');
+      html += '<h1>Ronde niet beschikbaar</h1><p>' + escapeHtml(fout.message) + '</p>';
+      html += '<p><a href="/quiz/scorebord">Terug naar het scorebord</a></p>' + voet();
+      res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(html);
     }
   } else if (url.pathname == '/quiz/nieuw' && req.method == 'POST') {
-    quizspel = null;
-    res.writeHead(303, { Location: '/quiz' });
-    res.end();
+    try {
+      let velden = await leesPost(req);
+      if (!quizspel || velden.get('gameId') !== quizspel.id) {
+        throw new Error('Dit formulier hoort niet bij het actieve quizspel.');
+      }
+      if (leesGeheelGetal(velden, 'ronde') !== quizspel.ronde) {
+        throw new Error('Dit formulier hoort bij een vorige ronde.');
+      }
+      quizspel = null;
+      res.writeHead(303, { Location: '/quiz' });
+      res.end();
+    } catch (fout) {
+      let html = kop('Nieuw quizspel');
+      html += '<h1>Quizspel is niet gewist</h1><p>' + escapeHtml(fout.message) + '</p>';
+      html += '<p><a href="/quiz/scorebord">Terug naar het scorebord</a></p>' + voet();
+      res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(html);
+    }
   } else if (url.pathname == '/archief') {
     let arch = leesArchief();
     let spelers = {};
@@ -343,8 +407,8 @@ const server = http.createServer(async function (req, res) {
     html += '<h1>Archief sinds 2017</h1><table><tr><th>Speler</th><th>Quizavonden</th><th>Goud</th></tr>';
     for (let i = 0; i < namen.length; i++) {
       let n = namen[i];
-      html += '<tr><td><a href="/speler?naam=' + n + '">' + n + '</a></td><td>' + spelers[n].avonden +
-        '</td><td>' + spelers[n].goud + '</td></tr>';
+      html += '<tr><td><a href="/speler?naam=' + encodeURIComponent(n) + '">' + escapeHtml(n) + '</a></td><td>' + escapeHtml(spelers[n].avonden) +
+        '</td><td>' + escapeHtml(spelers[n].goud) + '</td></tr>';
     }
     html += '</table>' + voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -354,20 +418,20 @@ const server = http.createServer(async function (req, res) {
     let arch = leesArchief();
     let statistieken = spelerStatistieken(arch, naam);
     let html = kop('Speler');
-    html += '<h1>Resultaten van ' + naam + '</h1>';
+    html += '<h1>Resultaten van ' + escapeHtml(naam ?? '') + '</h1>';
     if (statistieken.besteAvond === null) {
       html += '<p>Beste avond: geen resultaten</p><p>Aantal medailles: 0</p>';
       html += '<table><tr><th>Datum</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th></tr>';
       html += '<tr><td colspan="4">Geen resultaten gevonden.</td></tr></table>';
     } else {
       let besteAvond = statistieken.besteAvond;
-      html += '<p>Beste avond: ' + besteAvond.datum + ' (' + getTot(besteAvond) + ' punten)</p>';
-      html += '<p>Aantal medailles: ' + statistieken.aantalMedailles + '</p>';
+      html += '<p>Beste avond: ' + escapeHtml(besteAvond.datum) + ' (' + escapeHtml(getTot(besteAvond)) + ' punten)</p>';
+      html += '<p>Aantal medailles: ' + escapeHtml(statistieken.aantalMedailles) + '</p>';
       html += '<table><tr><th>Datum</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th></tr>';
       for (let i = 0; i < arch.length; i++) {
         if (arch[i].naam == naam) {
           let t = getTot(arch[i]);
-          html += '<tr><td>' + arch[i].datum + '</td><td>' + arch[i].r1 + '</td><td>' + arch[i].r2 + '</td><td>' + t + '</td></tr>';
+          html += '<tr><td>' + escapeHtml(arch[i].datum) + '</td><td>' + escapeHtml(arch[i].r1) + '</td><td>' + escapeHtml(arch[i].r2) + '</td><td>' + escapeHtml(t) + '</td></tr>';
         }
       }
       html += '</table>';

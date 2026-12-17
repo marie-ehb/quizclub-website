@@ -1,5 +1,10 @@
 import { getTot, medaille, isGeslaagd, winnaar, aantalGeslaagden, gemiddelde, spelerStatistieken } from '../stats.js';
-import { maakNieuwQuizspel, verwerkAntwoord } from '../quiz.js';
+import {
+  maakNieuwQuizspel,
+  valideerSpelActie,
+  valideerVraagActie,
+  verwerkAntwoord,
+} from '../quiz.js';
 
 let fouten = 0;
 
@@ -10,6 +15,15 @@ function check(naam, gekregen, verwacht) {
     console.log(`FOUT ${naam} (verwacht: ${verwacht}, gekregen: ${gekregen})`);
     fouten++;
   }
+}
+
+function wordtAfgewezen(actie) {
+  try {
+    actie();
+  } catch {
+    return true;
+  }
+  return false;
 }
 
 const gemisteRonde = { naam: 'Alex', r1: 0, r2: 14 };
@@ -82,6 +96,35 @@ check('nieuw quizspel krijgt een unieke id', typeof quizspel.id, 'string');
 check('nieuw quizspel bevat alle spelers', quizspel.spelers.length, 2);
 check('speler start met score 0 in beide rondes', quizspel.spelers[0].r1 + quizspel.spelers[0].r2, 0);
 check('speler start niet gestopt', quizspel.spelers[0].gestopt, false);
+quizspel.huidigVraag = {};
+quizspel.vraagIndex = 3;
+const contextVraag = {
+  gameId: quizspel.id,
+  ronde: 1,
+  vraagIndex: 3,
+  spelerIndex: 0,
+};
+check('huidige spel-, ronde- en vraagcontext is geldig', valideerVraagActie(quizspel, contextVraag), undefined);
+check(
+  'actie van een ander spel wordt geweigerd',
+  wordtAfgewezen(() => valideerSpelActie(quizspel, { ...contextVraag, gameId: 'ander-spel' })),
+  true,
+);
+check(
+  'actie van een vorige ronde wordt geweigerd',
+  wordtAfgewezen(() => valideerSpelActie(quizspel, { ...contextVraag, ronde: 2 })),
+  true,
+);
+check(
+  'herhaalde actie voor een vorige vraag wordt geweigerd',
+  wordtAfgewezen(() => valideerVraagActie(quizspel, { ...contextVraag, vraagIndex: 2 })),
+  true,
+);
+check(
+  'actie van een andere speler wordt geweigerd',
+  wordtAfgewezen(() => valideerVraagActie(quizspel, { ...contextVraag, spelerIndex: 1 })),
+  true,
+);
 
 const scoreSpeler = { r1: 0, r2: 0 };
 check('juist antwoord levert 2 punten op', verwerkAntwoord(scoreSpeler, 1, true), 2);
@@ -116,6 +159,12 @@ try {
   teVeelSpelersAfgewezen = fout instanceof RangeError;
 }
 check('spel met meer dan 10 spelers wordt geweigerd', teVeelSpelersAfgewezen, true);
+
+check(
+  'spelersnaam langer dan 50 tekens wordt geweigerd',
+  wordtAfgewezen(() => maakNieuwQuizspel(['Alex', 'R'.repeat(51)])),
+  true,
+);
 
 if (fouten > 0) {
   process.exitCode = 1;
