@@ -1,0 +1,72 @@
+[
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 2,
+    "vraag": "Welke Britse band heeft nummers als \"Hey Jude\" en \"Let It Be\" uitgebracht?",
+    "keuzes": ["The Beatles", "The Rolling Stones", "Queen", "Pink Floyd"],
+    "juist": 0
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 2,
+    "vraag": "Wie zong het nummer \"Like a Virgin\"?",
+    "keuzes": ["Whitney Houston", "Madonna", "Celine Dion", "Cher"],
+    "juist": 1
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 2,
+    "vraag": "Hoeveel snaren heeft een standaard gitaar?",
+    "keuzes": ["Vier", "Vijf", "Zes", "Zeven"],
+    "juist": 2
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 3,
+    "vraag": "Welke componist schreef het ballet \"Het Zwanenmeer\"?",
+    "keuzes": ["Wolfgang Amadeus Mozart", "Peter Tsjaikovski", "Johann Sebastian Bach", "Antonio Vivaldi"],
+    "juist": 1
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 2,
+    "vraag": "Welke Nederlandse zanger zong het lied \"Avond\"?",
+    "keuzes": ["Marco Borsato", "Guus Meeuwis", "Racoon", "Boudewijn de Groot"],
+    "juist": 3
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 3,
+    "vraag": "In welke toonsoort staat de vijfde symfonie van Ludwig van Beethoven meestal?",
+    "keuzes": ["C mineur", "D majeur", "E mineur", "G majeur"],
+    "juist": 0
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 2,
+    "vraag": "Welke instrumentengroep bevat bijvoorbeeld saxofoon en trombone?",
+    "keuzes": ["Slagwerk", "Blazers", "Strijkers", "Toetsinstrumenten"],
+    "juist": 1
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 3,
+    "vraag": "Welke Belgische band bracht het nummer \"Mad About You\" uit?",
+    "keuzes": ["dEUS", "Hooverphonic", "K's Choice", "Soulwax"],
+    "juist": 1
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 2,
+    "vraag": "Hoe wordt een groep van vier muzikanten genoemd?",
+    "keuzes": ["Trio", "Kwintet", "Kwartet", "Duet"],
+    "juist": 2
+  },
+  {
+    "categorie": "Muziek",
+    "moeilijkheid": 3,
+    "vraag": "Welke artiest wordt ook \"The King of Pop\" genoemd?",
+    "keuzes": ["Elvis Presley", "Michael Jackson", "Prince", "Stevie Wonder"],
+    "juist": 1
+  }
+]

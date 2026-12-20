@@ -1,0 +1,72 @@
+[
+  {
+    "categorie": "Films",
+    "moeilijkheid": 1,
+    "vraag": "Wat is een film?",
+    "keuzes": ["Een reeks opeenvolgend getoonde stilstaande beelden", "Alleen een radioprogramma", "Een digitaal boek", "Een losse fotografische print"],
+    "juist": 0
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 1,
+    "vraag": "Waarvoor wordt de term cinematografie gebruikt?",
+    "keuzes": ["Voor de kunstvorm van film", "Voor alleen het schrijven van boeken", "Voor live radio", "Voor beeldhouwkunst"],
+    "juist": 0
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 1,
+    "vraag": "Hoe worden films op internet vaak genoemd?",
+    "keuzes": ["Video's", "Fotoreeksen", "Kranten", "Spraakmemo's"],
+    "juist": 0
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 2,
+    "vraag": "Wanneer vertoonden de gebroeders Lumière hun eerste commerciële voorstelling?",
+    "keuzes": ["22 maart 1895", "28 december 1895", "1 maart 1896", "28 oktober 2019"],
+    "juist": 1
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 2,
+    "vraag": "In welke Belgische stad werd op 1 maart 1896 een eerste filmvertoning gehouden?",
+    "keuzes": ["Antwerpen", "Luik", "Brussel", "Gent"],
+    "juist": 2
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 2,
+    "vraag": "Welke filmmaten werden in het verleden veel gebruikt?",
+    "keuzes": ["Alleen 100 mm", "Alleen 1 mm", "8 mm, 16 mm en 35 mm", "Alleen 70 meter"],
+    "juist": 2
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 3,
+    "vraag": "Hoeveel frames per seconde worden voor een volledig vloeiende animatiefilm genoemd?",
+    "keuzes": ["5", "12", "24", "60"],
+    "juist": 2
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 3,
+    "vraag": "Wat wordt in de postproductie van een film gedaan?",
+    "keuzes": ["Alleen acteurs worden gecast", "Beelden worden gemonteerd en geluid gemixt", "Alleen affiches worden gedrukt", "Alleen de draaivergunning wordt aangevraagd"],
+    "juist": 1
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 3,
+    "vraag": "Welke persoon is verantwoordelijk voor het regisseren van een film?",
+    "keuzes": ["De filmregisseur", "De filmoperateur", "De distributeur", "De bioscoopeigenaar"],
+    "juist": 0
+  },
+  {
+    "categorie": "Films",
+    "moeilijkheid": 4,
+    "vraag": "Welke stap volgt in de klassieke productiemethode na de preproductie?",
+    "keuzes": ["De productie met het opnemen van shots", "De publicatie van het storyboard", "Alleen de einddistributie", "Het verwijderen van alle dialogen"],
+    "juist": 0
+  }
+]
